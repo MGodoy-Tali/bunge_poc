@@ -2,7 +2,7 @@ import { Plus, MessageSquare, PanelLeftClose } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Conversation } from "@/pages/Index";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import logoBunge from "@/assets/logo-bunge.svg";
+import logoTali from "@/assets/Recurso-30.png"
 
 interface ChatSidebarProps {
   isOpen: boolean;
@@ -30,7 +30,7 @@ export const ChatSidebar = ({
     >
       {/* Header */}
       <div className="flex items-center justify-center p-3 border-b border-sidebar-border relative">
-        <img src={logoBunge} alt="Bunge" className="h-6" />
+        <img src={logoTali} alt="Bunge" className="h-20" />
         <button
           onClick={onToggle}
           className="w-8 h-8 rounded-lg hover:bg-sidebar-accent flex items-center justify-center transition-colors absolute right-3"

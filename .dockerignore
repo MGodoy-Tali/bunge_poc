@@ -1,0 +1,79 @@
+# ==============================================================================
+# Docker Ignore - NL to SQL Chatbot
+# ==============================================================================
+
+# Git
+.git
+.gitignore
+
+# Python
+__pycache__
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv
+venv
+ENV
+env
+.eggs
+*.egg-info
+*.egg
+
+# Node
+node_modules
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Build artifacts
+frontend/dist
+*.log
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Credentials (IMPORTANTE: nunca incluir en la imagen)
+*.json
+!package*.json
+!tsconfig*.json
+!frontend/**/*.json
+key.json
+credentials.json
+*-key.json
+service-account*.json
+
+# Environment files
+.env
+.env.*
+!.env.docker.example
+
+# Test files
+test_*.py
+*_test.py
+tests/
+coverage/
+.coverage
+htmlcov/
+
+# Documentation
+*.md
+!README.md
+docs/
+
+# Data files
+data/
+*.csv
+*.parquet
+
+# Misc
+*.bak
+*.tmp
+.cache

@@ -17,7 +17,7 @@ build/
 
 # Credentials (NUNCA commitear archivos de credenciales)
 *.json
-!package.json
+package.json
 !package-lock.json
 !tsconfig.json
 key.json
@@ -25,6 +25,9 @@ credentials.json
 *-credentials.json
 *-key.json
 *-service-account.json
+
+
+.venv/
 
 # IDE
 .vscode/

@@ -11,25 +11,17 @@ El sistema soporta un modelo de estrella (star schema) con las siguientes relaci
 
 ### Ejemplos de Preguntas con JOINs:
 
-- **"List contracts grouped by province name"**
+- **"List contracts grouped by province name"** SI
   - Requiere JOIN con DimProvince para obtener nombres de provincias
   - SQL esperado: JOIN entre contracts_gold_2 y DimProvince
 
-- **"Show me contracts with product names"**
+- **"Show me contracts with product names"** SI
   - Requiere JOIN con DimProducts para obtener nombres de productos
   - SQL esperado: JOIN entre contracts_gold_2 y DimProducts
 
-- **"Show me contracts by product category"**
+- **"Show me contracts by product category"** SI
   - Requiere JOIN con DimProducts si tiene categorías
   - SQL esperado: JOIN para obtener información de categoría
-
-- **"What are the contracts by month and year?"**
-  - Requiere JOIN con DimTime para obtener información temporal estructurada
-  - SQL esperado: JOIN con DimTime para agrupar por mes/año
-
-- **"Show me product names with their total quantities"**
-  - Requiere JOIN con DimProducts y agregación
-  - SQL esperado: JOIN + GROUP BY + SUM
 
 ---
 
@@ -39,86 +31,76 @@ Estas preguntas retornan datos que el LLM recomendará visualizar con gráficos:
 
 ### 1. Distribuciones y Conteos con JOINs (Pie Chart / Bar Chart)
 
-- **"How many contracts are there by province name?"**
+- **"How many contracts are there by province name?"**SI
   - Tipo esperado: Bar Chart
   - Requiere JOIN con DimProvince
   - Agrupa por nombre de provincia y cuenta
 
-- **"Show me the distribution of contracts by product name"**
+- **"Show me the distribution of contracts by product name"**SI
   - Tipo esperado: Pie Chart o Bar Chart
   - Requiere JOIN con DimProducts
   - Agrupa por nombre de producto y cuenta
 
-- **"What is the count of contracts by product category?"**
+- **"What is the count of contracts by product category?"**SI
   - Tipo esperado: Bar Chart
   - Requiere JOIN con DimProducts
   - Agrupa por categoría de producto y cuenta
 
-- **"List contracts grouped by province name"**
+- **"List contracts grouped by province name"**SI
   - Tipo esperado: Bar Chart
   - Requiere JOIN con DimProvince
   - Agrupa por nombre de provincia
 
-- **"Show me contracts by product type"**
-  - Tipo esperado: Bar Chart
-  - Requiere JOIN con DimProducts
-  - Agrupa por tipo de producto
-
 ### 2. Agregaciones Numéricas por Categoría con JOINs (Bar Chart)
 
-- **"What is the total quantity by product name?"**
+- **"What is the total quantity by product name?"**SI
   - Tipo esperado: Bar Chart
   - Requiere JOIN con DimProducts
   - Agrupa por nombre de producto y suma CANTIDAD
 
-- **"Show me the average price per product name"**
+- **"Show me the average price per product name"**SI
   - Tipo esperado: Bar Chart
   - Requiere JOIN con DimProducts
   - Agrupa por nombre de producto y calcula promedio de PRECIO
 
-- **"What is the total contract value by province name?"**
+- **"What is the total contract value by province name?"**SI
   - Tipo esperado: Bar Chart
   - Requiere JOIN con DimProvince
   - Agrupa por nombre de provincia y suma valores
 
-- **"Show me the total quantity delivered by province name"**
-  - Tipo esperado: Bar Chart
-  - Requiere JOIN con DimProvince
-  - Agrupa por nombre de provincia y suma CANTIDAD entregada
-
-- **"What is the total value by product category?"**
+- **"What is the total value by product category?"**SI
   - Tipo esperado: Bar Chart
   - Requiere JOIN con DimProducts
   - Agrupa por categoría de producto y suma valores
 
-- **"Show me contracts grouped by province and product name"**
+- **"Show me contracts grouped by province and product name"**SI
   - Tipo esperado: Bar Chart (agrupado)
   - Requiere JOINs con DimProvince y DimProducts
   - Agrupa por provincia y producto
 
 ### 3. Series Temporales con JOINs (Line Chart)
 
-- **"Show me the number of contracts per month in 2025"**
+- **"Show me the number of contracts per month in 2025"**NO
   - Tipo esperado: Line Chart
   - Requiere JOIN con DimTime
   - Agrupa por mes y cuenta
 
-- **"What is the total quantity contracted over time by month?"**
+- **"What is the total quantity contracted over time by month?"**NO
   - Tipo esperado: Line Chart o Area Chart
   - Requiere JOIN con DimTime
   - Agrupa por mes y suma CANTIDAD
 
-- **"Show me contracts by year and month"**
+- **"Show me contracts by year and month"**SI
   - Tipo esperado: Line Chart
   - Requiere JOIN con DimTime
   - Agrupa por año y mes
 
-- **"What is the trend of contract values over time by quarter?"**
+- **"What is the trend of contract values over time by quarter?"**SI
   - Tipo esperado: Line Chart
   - Requiere JOIN con DimTime
   - Agrupa por trimestre y suma valores
 
-- **"Show me contracts grouped by month name"**
+- **"Show me contracts grouped by month name"**SI
   - Tipo esperado: Line Chart
   - Requiere JOIN con DimTime
   - Agrupa por nombre del mes

@@ -23,6 +23,14 @@ class AskRequest(BaseModel):
         None,
         description="Historial de conversación anterior (últimas 3-5 interacciones) para contexto"
     )
+    user_id: Optional[str] = Field(
+        None,
+        description="Identificador del usuario para trazar sesiones en Langfuse"
+    )
+    session_id: Optional[str] = Field(
+        None,
+        description="Identificador estable de la sesión/conversación para Langfuse"
+    )
     
     class Config:
         json_schema_extra = {

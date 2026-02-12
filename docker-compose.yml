@@ -1,0 +1,130 @@
+# ==============================================================================
+# Docker Compose - NL to SQL Chatbot con Langfuse v2
+# ==============================================================================
+# 
+# Uso:
+#   docker-compose up -d              # Levantar todos los servicios
+#   docker-compose up -d --build      # Rebuild y levantar
+#   docker-compose logs -f app        # Ver logs de la app
+#   docker-compose down               # Detener servicios
+#
+# ==============================================================================
+
+services:
+  # ============================================================================
+  # Aplicación Principal (Backend + Frontend)
+  # ============================================================================
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: nl2sql-chatbot
+    ports:
+      - "${PORT:-8080}:8080"
+    environment:
+      # GCP Configuration
+      - PROJECT_ID=${PROJECT_ID}
+      - BQ_DATASET=${BQ_DATASET}
+      - BQ_TABLE=${BQ_TABLE}
+      - VERTEX_LOCATION=${VERTEX_LOCATION:-us-central1}
+      - GEMINI_MODEL=${GEMINI_MODEL:-gemini-2.5-flash}
+      - GOOGLE_APPLICATION_CREDENTIALS=/app/credentials/key.json
+      
+      # Langfuse Configuration
+      - LANGFUSE_ENABLED=${LANGFUSE_ENABLED:-true}
+      - LANGFUSE_PUBLIC_KEY=${LANGFUSE_PUBLIC_KEY}
+      - LANGFUSE_SECRET_KEY=${LANGFUSE_SECRET_KEY}
+      - LANGFUSE_HOST=http://langfuse:3000
+      
+      # App Configuration
+      - PORT=8080
+      - FRONTEND_DIR=/app/frontend
+    volumes:
+      # Montar credenciales de GCP
+      - ${CREDENTIALS_PATH:-./key.json}:/app/credentials/key.json:ro
+    depends_on:
+      langfuse:
+        condition: service_started
+    networks:
+      - nl2sql-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # ============================================================================
+  # Langfuse V2 - Observabilidad para LLMs (versión simplificada)
+  # https://langfuse.com/docs/deployment/self-host
+  # Solo requiere PostgreSQL
+  # ============================================================================
+  langfuse:
+    image: langfuse/langfuse:2
+    container_name: langfuse
+    ports:
+      - "${LANGFUSE_PORT:-3000}:3000"
+    environment:
+      # Database PostgreSQL
+      - DATABASE_URL=postgresql://langfuse:langfuse@postgres:5432/langfuse
+      
+      # NextAuth (para autenticación)
+      - NEXTAUTH_SECRET=${LANGFUSE_NEXTAUTH_SECRET:-your-nextauth-secret-change-me}
+      - NEXTAUTH_URL=http://localhost:${LANGFUSE_PORT:-3000}
+      
+      # Salt para encriptación
+      - SALT=${LANGFUSE_SALT:-your-salt-change-me}
+      
+      # Telemetry (opcional, deshabilitar en producción)
+      - TELEMETRY_ENABLED=${LANGFUSE_TELEMETRY:-false}
+      
+      # Permitir signup (para desarrollo)
+      - AUTH_DISABLE_SIGNUP=${LANGFUSE_DISABLE_SIGNUP:-false}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - nl2sql-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/public/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 90s
+
+  # ============================================================================
+  # PostgreSQL - Base de datos para Langfuse
+  # ============================================================================
+  postgres:
+    image: postgres:15-alpine
+    container_name: langfuse-postgres
+    environment:
+      - POSTGRES_USER=langfuse
+      - POSTGRES_PASSWORD=langfuse
+      - POSTGRES_DB=langfuse
+    volumes:
+      - langfuse-postgres-data:/var/lib/postgresql/data
+    networks:
+      - nl2sql-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U langfuse"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+# ==============================================================================
+# Volumes
+# ==============================================================================
+volumes:
+  langfuse-postgres-data:
+    driver: local
+
+# ==============================================================================
+# Networks
+# ==============================================================================
+networks:
+  nl2sql-network:
+    driver: bridge

@@ -5,9 +5,9 @@ interface WelcomeScreenProps {
 }
 
 const SUGGESTIONS = [
-  "How many contracts are there by status?",
+  "What is the total quantity by product name?",
   "Show me the last 10 contracts",
-  "SOYBEAN contracts in 2025",
+  "Show me contracts grouped by month name",
   "What is the average price per product?",
 ];
 

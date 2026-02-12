@@ -33,9 +33,9 @@ export const ChatMessage = ({
   
   // Build chart data from LLM recommendation
   let chartData: ChartData | null = null;
-  if (chartType && chartConfig && columns && rows && rows.length > 0) {
-    let xKey = chartConfig.xKey;
-    let yKey = chartConfig.yKey;
+  if (chartType && columns && rows && rows.length > 0) {
+    let xKey = chartConfig?.xKey;
+    let yKey = chartConfig?.yKey;
     
     // Fallback if keys not provided
     if (!xKey) xKey = columns[0];

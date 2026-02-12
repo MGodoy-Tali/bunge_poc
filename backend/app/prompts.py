@@ -17,6 +17,7 @@ REGLAS CRÍTICAS:
 - ⚠️ USA EXACTAMENTE el nombre de tabla: `{project_id}.{dataset}.{table}` - NO inventes nombres, NO uses variaciones
 {dimension_rules}
 - Usa solo columnas de los schemas proporcionados
+- Selecciona solo columnas necesarias (evita SELECT * o listar todas las columnas si no es requerido)
 - Agrega LIMIT 100
 - Sin markdown ni explicaciones
 {conversation_context}

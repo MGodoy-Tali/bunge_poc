@@ -31,12 +31,15 @@ const Index = () => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [activeConversationId, setActiveConversationId] = useState<string | null>(null);
-  const [messages, setMessages] = useState<Message[]>([]);
+  const [messagesByConversation, setMessagesByConversation] = useState<
+    Record<string, Message[]>
+  >({});
   const [isTyping, setIsTyping] = useState(false);
 
   const createNewConversation = () => {
+    const newConversationId = Date.now().toString();
     const newConversation: Conversation = {
-      id: Date.now().toString(),
+      id: newConversationId,
       title: "New conversation",
       createdAt: new Date(),
     };
@@ -48,20 +51,30 @@ const Index = () => {
       }
       return updated;
     });
-    setActiveConversationId(newConversation.id);
-    setMessages([]);
+    setActiveConversationId(newConversationId);
+    setMessagesByConversation((prev) => ({
+      ...prev,
+      [newConversationId]: [],
+    }));
   };
 
   const handleSendMessage = async (content: string) => {
+    let conversationId = activeConversationId;
+
     // Create conversation if none exists
-    if (!activeConversationId) {
+    if (!conversationId) {
+      conversationId = Date.now().toString();
       const newConversation: Conversation = {
-        id: Date.now().toString(),
+        id: conversationId,
         title: content.slice(0, 30) + (content.length > 30 ? "..." : ""),
         createdAt: new Date(),
       };
       setConversations((prev) => [newConversation, ...prev]);
-      setActiveConversationId(newConversation.id);
+      setActiveConversationId(conversationId);
+      setMessagesByConversation((prev) => ({
+        ...prev,
+        [conversationId as string]: [],
+      }));
     }
 
     const userMessage: Message = {
@@ -70,13 +83,17 @@ const Index = () => {
       role: "user",
     };
 
-    setMessages((prev) => [...prev, userMessage]);
+    const existingMessages = messagesByConversation[conversationId] || [];
+    setMessagesByConversation((prev) => ({
+      ...prev,
+      [conversationId as string]: [...(prev[conversationId as string] || []), userMessage],
+    }));
     setIsTyping(true);
 
     try {
       // Preparar historial de conversación (últimas 3-5 interacciones)
       // Solo incluir mensajes que tengan SQL (respuestas del asistente) para contexto
-      const conversationHistory = messages
+      const conversationHistory = existingMessages
         .slice(-6) // Últimas 6 mensajes (3 interacciones user-assistant)
         .map((msg) => ({
           role: msg.role,
@@ -93,7 +110,10 @@ const Index = () => {
         },
         body: JSON.stringify({ 
           question: content,
-          conversation_history: conversationHistory.length > 0 ? conversationHistory : undefined
+          conversation_history: conversationHistory.length > 0 ? conversationHistory : undefined,
+          // Identificadores para agrupar trazas en Langfuse
+          user_id: "demo-user", // TODO: reemplazar por el usuario real si se dispone
+          session_id: conversationId,
         }),
       });
 
@@ -124,14 +144,18 @@ const Index = () => {
         chartConfig: data.chart_config || null,
       };
 
-      setMessages((prev) => {
-        // Limitar número de mensajes por conversación (mantener los más recientes)
-        const updated = [...prev, assistantMessage];
+      setMessagesByConversation((prev) => {
+        const updated = [...(prev[conversationId as string] || []), assistantMessage];
         if (updated.length > MAX_MESSAGES_PER_CONVERSATION) {
-          // Mantener solo los últimos MAX_MESSAGES_PER_CONVERSATION mensajes
-          return updated.slice(-MAX_MESSAGES_PER_CONVERSATION);
+          return {
+            ...prev,
+            [conversationId as string]: updated.slice(-MAX_MESSAGES_PER_CONVERSATION),
+          };
         }
-        return updated;
+        return {
+          ...prev,
+          [conversationId as string]: updated,
+        };
       });
     } catch (error) {
       const errorMessage: Message = {
@@ -139,11 +163,18 @@ const Index = () => {
         content: `❌ Error: ${error instanceof Error ? error.message : "Unknown error"}`,
         role: "assistant",
       };
-      setMessages((prev) => [...prev, errorMessage]);
+      setMessagesByConversation((prev) => ({
+        ...prev,
+        [conversationId as string]: [...(prev[conversationId as string] || []), errorMessage],
+      }));
     } finally {
       setIsTyping(false);
     }
   };
+
+  const activeMessages = activeConversationId
+    ? messagesByConversation[activeConversationId] || []
+    : [];
 
   return (
     <div className="h-screen flex bg-background overflow-hidden">
@@ -156,7 +187,7 @@ const Index = () => {
         onNewConversation={createNewConversation}
       />
       <ChatArea
-        messages={messages}
+        messages={activeMessages}
         isTyping={isTyping}
         onSendMessage={handleSendMessage}
         onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}

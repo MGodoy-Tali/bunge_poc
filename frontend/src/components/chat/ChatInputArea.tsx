@@ -8,12 +8,7 @@ interface ChatInputAreaProps {
   showSuggestions?: boolean;
 }
 
-const SUGGESTIONS = [
-  "What are Bunge's main products?",
-  "Information about sustainable agriculture",
-  "How can I contact support?",
-  "Tell me about Bunge's global presence",
-];
+const SUGGESTIONS = [];
 
 export const ChatInputArea = ({ onSend, disabled, showSuggestions }: ChatInputAreaProps) => {
   const [message, setMessage] = useState("");
